@@ -9,7 +9,9 @@ const UP='INSERT INTO stock_locations(product_id,location_id,qty) VALUES(?,?,?) 
 const MV='INSERT INTO stock_movements(product_id,from_location,to_location,qty,kind,user_id) VALUES(?,?,?,?,?,?)';
 const TXT="(p.name||' '||COALESCE(p.brand,'')||' '||COALESCE(p.mobile_model,'')||' '||COALESCE(p.compatible_models,'')||' '||COALESCE(p.product_code,'')||' '||COALESCE(p.barcode,'')||' '||COALESCE(p.size,'')||' '||COALESCE(p.quality,'')||' '||COALESCE(p.variant,'')||' '||COALESCE(p.connector_type,''))";
 const LOC="EXISTS(SELECT 1 FROM stock_locations x JOIN location_paths l ON l.location_id=x.location_id WHERE x.product_id=p.id AND x.qty>0 AND (' '||l.rack||' '||l.shelf||' '||l.drawer||' '||l.box||' ') LIKE ?)";
-const W=q=>{const w=q.split(/\s+/).filter(x=>x&&!/^(rack|shelf|drawer|box)$/i.test(x));return{s:w.map(()=>`(${TXT} LIKE ? OR ${LOC})`).join(' AND ')||'1',a:w.flatMap(x=>['%'+x+'%','% '+x+' %'])}};
+const NT="REPLACE(REPLACE(REPLACE(LOWER("+TXT+"),' ',''),'-',''),'.','')";
+const nz=x=>x.toLowerCase().replace(/[\s\-_.]/g,'');
+const W=q=>{const w=q.split(/\s+/).filter(x=>x&&!/^(rack|shelf|drawer|box)$/i.test(x));return{s:w.map(()=>`(${TXT} LIKE ? OR ${LOC} OR ${NT} LIKE ?)`).join(' AND ')||'1',a:w.flatMap(x=>['%'+x+'%','% '+x+' %','%'+nz(x)+'%'])}};
 const PF=['name','category_id','brand','mobile_model','compatible_models','quality','variant','size','connector_type','product_code','barcode','description','image_key'],PN=['purchase_price','mrp','selling_price'];
 const PC=[...PF,...PN,'min_qty'],pv=b=>[...PF.map(k=>b[k]===''||b[k]==null?null:b[k]),...PN.map(k=>P(b[k])),+b.min_qty||0];
 const EXP={Rent:'6000',Electricity:'6010',Salary:'6020',Transport:'6030','Food & misc':'6040',Other:'6090'};
