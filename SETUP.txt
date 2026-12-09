@@ -10,3 +10,4 @@ Files:
   public/bulk.html    bulk add (photos, voice, CSV import)
   src/worker.js       the server code
   wrangler.toml       settings (paste your real database_id once)
+test build.
