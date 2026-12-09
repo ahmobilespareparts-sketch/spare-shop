@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spare Shop</title><style>
+:root{--bg:#f3f8f4;--c:#fff;--t:#10261a;--m:#5b7266;--p:#166534;--b:#dce9df;--r:#e11d48;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
+.dk{--bg:#08110c;--c:#0f1b14;--t:#e6f2ea;--m:#8aa597;--b:#1f3328;--p:#4ade80;--sh:0 1px 2px #0006,0 8px 24px #0004}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,'Segoe UI',Roboto,system-ui,sans-serif;background:var(--bg);color:var(--t);-webkit-font-smoothing:antialiased}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--c);border-top:1px solid var(--b);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.brand{display:none}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11px;color:var(--m);cursor:pointer;border-radius:12px;font-weight:500}
+nav a i{font-style:normal;font-size:20px}nav a.on{color:var(--p);background:color-mix(in srgb,var(--p) 10%,transparent);font-weight:700}nav a.x{display:none}
+main{padding:16px 14px 100px;max-width:960px;margin:auto}
+@media(min-width:800px){nav{top:0;width:220px;flex-direction:column;border:0;border-right:1px solid var(--b);padding:18px 12px;gap:2px}
+.brand{display:block;font-size:19px;font-weight:800;margin:0 8px 18px;letter-spacing:-.02em}.brand small{display:block;font-size:12px;font-weight:500;color:var(--m)}
+nav a{flex:0 0 auto;flex-direction:row;gap:12px;font-size:14px;padding:11px 12px}nav a.x{display:flex}main{margin-left:220px;max-width:none;padding:28px 36px}}
+h2{margin:4px 0 14px;font-size:22px;letter-spacing:-.02em}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--sh)}
+.hero{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border:0}.hero .m{color:#dcfce7}.hero b{font-size:32px;display:block;letter-spacing:-.02em}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.st span{display:block;color:var(--m);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.st b{font-size:22px;letter-spacing:-.02em}
+.m{color:var(--m);font-size:13px}
+input,select{font:inherit;padding:11px 12px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t);width:100%;outline:0}
+input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
+label{display:block;font-size:12px;font-weight:600;color:var(--m);margin:8px 0}label input,label select{margin-top:4px;font-weight:400}
+button{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:var(--p);color:#fff;cursor:pointer;margin:4px 6px 4px 0}button:active{transform:scale(.97)}
+button.s{background:color-mix(in srgb,var(--p) 10%,var(--c));color:var(--p)}button.d{background:color-mix(in srgb,var(--r) 12%,var(--c));color:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;border-bottom:1px solid var(--b);text-align:left}th{font-size:12px;color:var(--m);text-transform:uppercase}
+.bd{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}.ok{background:#d1fae5;color:#065f46}.lo{background:#fef3c7;color:#92400e}.no{background:#ffe4e6;color:#9f1239}
+.bar{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px}.bar div{flex:1;text-align:center;font-size:11px;color:var(--m)}.bar i{display:block;background:linear-gradient(#4ade80,#166534);border-radius:8px 8px 0 0;min-height:3px}
+.sc{overflow-x:auto}.r{color:var(--r)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--b)}.row:last-child{border:0}
+.qty{display:inline-flex;align-items:center;gap:8px}.qty button{padding:4px 14px;margin:0}
+.tot{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.menu button{padding:16px;text-align:left;margin:0}
+button.mic{width:46px;height:46px;border-radius:50%;padding:0!important;flex:none;background:var(--p);color:#fff;font-size:19px}
+#q{font-size:17px;padding:14px}
+.pc{display:flex;gap:12px;align-items:flex-start}.pc img{width:92px;height:92px;object-fit:cover;border-radius:14px;flex:none}
+.box{display:inline-block;background:color-mix(in srgb,var(--p) 12%,var(--c));color:var(--p);font-weight:800;font-size:19px;padding:6px 14px;border-radius:12px;margin:10px 8px 4px 0}.box small{font-weight:600;color:var(--m)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.tile{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:22px 14px;cursor:pointer;box-shadow:var(--sh)}.tile b{display:block;font-size:20px;margin-bottom:4px}
+#t{position:fixed;top:10px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:12px;color:#fff;z-index:99;display:none;box-shadow:var(--sh)}
+#inv{display:none;position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:16px}
+@media print{body *{visibility:hidden}#inv,#inv *{visibility:visible}#inv{position:absolute;inset:0;background:#fff;color:#000}.np{display:none}}
+</style></head><body><div id="t"></div><div id="inv"></div><nav id="nv"></nav><main id="v"></main><script>
+const $=s=>document.querySelector(s),v=i=>$('#'+i).value;
+const M=n=>'₹'+((n||0)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const D=s=>s?s.slice(8,10)+'-'+s.slice(5,7)+'-'+s.slice(0,4):'';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IST=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+let CUR={},PHOTO='',me,cart=[],TM,R={},PK=[],SRC=null,LOCS=[];
+async function api(p,b){const r=await fetch('/api/'+p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok)throw Error(j.error);return j}
+function toast(m,bad){const t=$('#t');t.textContent=m;t.style.background=bad?'#dc2626':'#15803d';t.style.display='block';clearTimeout(TM);TM=setTimeout(()=>t.style.display='none',3500)}
+addEventListener('unhandledrejection',e=>toast(e.reason.message,1));
+const F=(i,l,val='',t='text')=>`<label>${l}<input id="${i}" type="${t}" value="${E(val)}"></label>`;
+const S=(i,l,o,val='')=>`<label>${l}<select id="${i}">${o.map(x=>`<option value="${E(x[0])}"${x[0]==val?' selected':''}>${E(x[1])}</option>`).join('')}</select></label>`;
+const PM=[['cash','Cash'],['upi','UPI'],['card','Card'],['credit','Credit']],PM3=PM.slice(0,3);
+
+let VL=localStorage.vl||'en-IN',REC=null;
+const VLANGS=[['en-IN','English'],['hi-IN','हिन्दी'],['mr-IN','मराठी'],['gu-IN','ગુજરાતી'],['pa-IN','ਪੰਜਾਬੀ'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['kn-IN','ಕನ್ನಡ'],['ml-IN','മലയാളം'],['bn-IN','বাংলা'],['ur-IN','اردو']];
+const MIC=id=>`<button type="button" class="s mic" style="margin:0;padding:10px 12px" onclick="speak('${id}',this)">🎤</button>`;
+const VSEL=()=>`<select class="vl" style="width:auto;padding:8px" onchange="VL=this.value;localStorage.vl=VL">${VLANGS.map(x=>`<option value="${x[0]}"${x[0]==VL?' selected':''}>${x[1]}</option>`).join('')}</select>`;
+function speak(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)throw Error('Voice needs Chrome on Android. Please type instead.');
+if(REC){REC.stop();return}const r=REC=new SR();r.lang=VL;r.interimResults=false;r.maxAlternatives=1;btn.textContent='🔴';
+r.onresult=e=>{const el=$('#'+id),t=e.results[0][0].transcript;el.value=(el.value&&id!=='q'&&id!=='ps'?el.value+' ':'')+t;el.dispatchEvent(new Event('input',{bubbles:true}))};
+r.onerror=e=>{toast(e.error==='not-allowed'?'Please allow microphone permission':'Could not hear, try again',1)};
+r.onend=()=>{REC=null;btn.textContent='🎤'};r.start()}
+const FV=(i,l,val='')=>`<label>${l}<div style="display:flex;gap:6px;align-items:center"><input id="${i}" value="${E(val)}" style="margin-top:0">${MIC(i)}</div></label>`;
+const show=h=>$('#v').innerHTML=h;
+const lst=(t,r,f)=>`<div class="card"><b>${t}</b>${r.length?r.map(x=>`<div class="row">${f(x)}</div>`).join(''):'<div class="m" style="margin-top:6px">Nothing yet</div>'}</div>`;
+const tbl=(h,r)=>`<div class="sc"><table><tr>${h.map(x=>'<th>'+x).join('')}</tr>${r.map(x=>'<tr>'+x.map(y=>'<td>'+y).join('')).join('')}</table></div>`;
+const NAV=[['find','Find','🔍',1],['sell','Sale','🧾',1],['shelves','Shelves','🗄️',1],['prod','Add Product','➕',1],['bulk','Bulk Add','📥',0],['dash','Home','🏠',0],['buy','Purchase','📦',0],['racks','Racks','⚙️',0],['acc','Accounts','📊',0],['alerts','Alerts','🔔',0],['rep','More','☰',1]],STAFF=['find','sell','shelves','prod','bulk','rep'];
+function nav(k,...a){$('#nv').innerHTML='<div class="brand">Spare Shop<small>Mobile parts manager</small></div>'+NAV.filter(x=>me.role=='admin'||STAFF.includes(x[0])).map(x=>`<a class="${x[0]==k?'on':''}${x[3]?'':' x'}" onclick="nav('${x[0]}')"><i>${x[2]}</i>${x[1]}</a>`).join('');scrollTo(0,0);return PG[k](...a)}
+const PG={
+async dash(){const d=await api('dashboard'),a=d.a,mx=Math.max(1,...d.days.map(x=>x.t)),h=new Date().getHours();
+show(`<h2>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${E(me.full_name||me.username)}</h2>
+<div class="card hero"><span class="m">Today's sales</span><b>${M(a.ts)}</b><span class="m">Gross profit ${M(a.tp)}</span></div>
+<div class="card"><button onclick="nav('sell')">🧾 New sale</button><button class="s" onclick="nav('find')">🔍 Find</button><button class="s" onclick="nav('buy')">📦 Purchase</button><button class="s" onclick="nav('prod')">➕ Product</button></div>
+<div class="g">${[['Month sales',M(a.ms)],['Month profit',M(a.mp)],['Products',a.items],['Units in stock',a.qty],['Stock value',M(a.inv)],['Out of stock',a.oos]].map(x=>`<div class="card st"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+<div class="card"><b>Last 7 days</b><div class="bar">${d.days.map(x=>`<div><i style="height:${Math.round(x.t/mx*80)}px"></i>${D(x.d).slice(0,5)}</div>`).join('')}</div></div>
+${lst('Low / out of stock',d.low,x=>`<span>${E(x.name)}</span><span class="bd ${x.stock_qty?'lo':'no'}">${x.stock_qty} left</span>`)}
+${lst('Best selling',d.best,x=>`<span>${E(x.name)}</span><span class="m">sold ${x.q}</span>`)}
+${lst('Recent sales',d.rs,x=>`<span>${E(x.invoice_no)} <span class="m">${D(x.sale_date)}</span></span><b>${M(x.total)}</b>`)}
+${lst('Recent purchases',d.rp,x=>`<span>${E(x.sup)} <span class="m">${D(x.purchase_date)}</span></span><b>${M(x.total)}</b>`)}
+${lst('Recent stock movements',d.mv,x=>`<span>${E(x.name)}</span><span class="m">${x.kind} · ${x.qty}</span>`)}`)},
+async shelves(){const l=await api('locs'),m={};l.forEach(x=>{m[x.rack]=(m[x.rack]||0)+1});
+show(`<h2>Shelves</h2><div class="tiles">${Object.keys(m).map(r=>`<div class="tile" onclick="nav('find','${E(r)}')"><b>${E(r)}</b><span class="m">${m[r]} box${m[r]>1?'es':''}</span></div>`).join('')||'<div class="m">No shelves yet. Add products with a rack or shelf name.</div>'}</div>`)},
+bulk(){location.href='/bulk.html'},
+async find(rack,shelf){const c=await api('cats');show(`<div class="card"><div style="display:flex;gap:8px;align-items:center"><input id="q" placeholder="🔍 Type or tap 🎤 and speak" oninput="dbf()">${MIC('q')}<button class="s" onclick="scan()">📷</button></div><div style="margin-top:8px">🗣️ ${VSEL()}</div><div class="g">${S('fc','Category',[['','All categories'],...c.map(x=>[x.id,x.name])])}${S('fl','Show',[['','All items'],['1','Low / out of stock']])}</div></div><div id="res"></div>`);$('#fc').onchange=$('#fl').onchange=()=>doFind();doFind(rack,shelf)},
+async prod(p={}){PHOTO=p.image_key||'';CUR=p;const c=await api('cats');
+show(`<div class="card"><b>${p.id?'Edit':'New'} product</b><div style="margin:8px 0">🗣️ ${VSEL()} <span class="m">tap 🎤 to speak</span></div><div class="g">${FV('name','Name *',p.name)}${S('category_id','Category',c.map(x=>[x.id,x.name]),p.category_id)}${FV('brand','Brand',p.brand)}${FV('mobile_model','Mobile model',p.mobile_model)}${FV('compatible_models','Compatible models',p.compatible_models)}${p.id?'':F('open_qty','Stock quantity',0,'number')}${me.role=='admin'?F('purchase_price','Purchase price ₹',(p.purchase_price||0)/100,'number'):''}${F('selling_price','Selling price ₹',(p.selling_price||0)/100,'number')}${p.id?'':FV('rack','Rack location')+FV('box','Box no.')}<label>Photo<input type="file" accept="image/*" onchange="photo(this)"></label><img id="pv" src="${E(PHOTO)}" style="width:90px;height:90px;object-fit:cover;border-radius:12px;display:${PHOTO?'block':'none'}"></div>
+<button onclick="saveProd(${p.id||0})">Save</button><button class="s" onclick="addCat()">+ New category</button><button class="s" onclick="nav('find')">Cancel</button></div>`)},
+async buy(){cart=[];const [s,l]=await Promise.all([api('suppliers'),api('locs')]);LOCS=l;
+show(`<div class="card"><b>New purchase</b><div class="g">${S('sup','Supplier',s.map(x=>[x.id,x.name]))}${F('inv','Invoice no.')}${F('dt','Date',IST(),'date')}${S('pm','Payment method',PM)}${F('paid','Amount paid ₹ (blank = full, credit = 0)','','number')}</div><button class="s" onclick="addParty('supplier','buy')">+ New supplier</button>
+<label>Add product</label><div style="display:flex;gap:6px"><input id="ps" placeholder="Type or tap 🎤" oninput="pick('ps','pr',0)">${MIC('ps')}</div><div style="margin:8px 0">🗣️ ${VSEL()}</div><div id="pr"></div><div id="cart"></div><button onclick="saveBuy()">Save purchase</button></div>`);bcart()},
+async sell(){cart=[];const c=await api('customers');
+show(`<h2>New sale</h2><div class="card"><div style="display:flex;gap:6px"><input id="ps" placeholder="🔍 Type or tap 🎤" oninput="pick('ps','pr',1)">${MIC('ps')}</div><div style="margin-top:8px">🗣️ ${VSEL()}</div><div id="pr"></div></div>
+<div class="card"><div id="cart"></div></div>
+<div class="card"><div class="g">${S('cu','Customer',[['','Walk-in'],...c.map(x=>[x.id,x.name])])}${S('pm','Payment',PM)}${F('paid','Received ₹ (blank = full)','','number')}${F('dt','Date',IST(),'date')}${F('inv','Invoice no. (auto)')}</div><button class="s" onclick="addParty('customer','sell')">+ New customer</button></div>
+<div class="card"><span class="m">Total</span><div class="tot" id="tot">₹0.00</div><button onclick="saveSell()">✔ Save sale</button></div>`);scart()},
+async racks(){const l=await api('locs'),m={};l.forEach(x=>{(m[x.rack]=m[x.rack]||{})[x.shelf]=1});
+show(`<div class="card"><b>Add storage location</b><div class="g">${F('rk','Rack')}${F('sh','Shelf')}${F('dw','Drawer')}${F('bx','Box')}</div><button onclick="addLoc()">Add location</button></div>
+<div class="card"><b>Your racks</b> <span class="m">(tap to see products)</span>${Object.keys(m).map(r=>`<div style="margin:8px 0"><button onclick="nav('find','${E(r)}')">Rack ${E(r)}</button>${Object.keys(m[r]).map(s=>`<button class="s" onclick="nav('find','${E(r)}','${E(s)}')">Shelf ${E(s)}</button>`).join('')}</div>`).join('')||'<div class="m">No racks yet</div>'}</div>
+<div class="card"><b>Move stock</b><label>Find item to move<input id="ms" oninput="pick('ms','mr',2)"></label><div id="mr"></div><p id="src" class="m">Nothing selected</p>${S('to','Move to',l.map(x=>[x.location_id,x.path]))}${F('mq','Quantity',1,'number')}<button onclick="moveStock()">Move</button></div>`)},
+async acc(){const a=await api('accounts');
+show(`<div class="card"><b>Profit &amp; loss by month</b> <span class="m">(purchases are not expenses; only cost of goods sold is)</span>${tbl(['Month','Sales','Cost of goods','Gross profit','Expenses','Net profit'],a.pnl.map(x=>[x.month,M(x.income),M(x.cogs),M(x.gross_profit),M(x.expenses),'<b>'+M(x.net_profit)+'</b>']))}</div>
+<div class="card"><b>Balances</b>${tbl(['Account','Amount'],a.bal.map(x=>[E(x.name),M(x.b)]))}</div>
+<div class="card"><b>Supplier balances (you owe)</b>${tbl(['Supplier','Due',''],a.sup.map(x=>[E(x.name),M(x.due),x.due>0?`<button onclick="pay('supplier_payment',${x.id})">Pay</button>`:'']))}</div>
+<div class="card"><b>Customer balances (they owe)</b>${tbl(['Customer','Due',''],a.cus.map(x=>[E(x.name),M(x.due),x.due>0?`<button onclick="pay('customer_receipt',${x.id})">Receive</button>`:'']))}</div>
+<div class="card"><b>Add expense</b><div class="g">${S('ec','Type',Object.keys({Rent:1,Electricity:1,Salary:1,Transport:1,'Food & misc':1,Other:1}).map(x=>[x,x]))}${F('ea','Amount ₹','','number')}${S('em','Paid by',PM3)}${F('ed','Date',IST(),'date')}${F('en','Note')}</div><button onclick="addExp()">Save expense</button></div>
+<div class="card"><b>Add other income</b><div class="g">${F('ia','Amount ₹','','number')}${S('im','Received by',PM3)}${F('in','Note')}</div><button onclick="addInc()">Save income</button></div>
+<div class="card"><b>Ledger (latest 40)</b>${tbl(['Date','Details','Account','Dr','Cr'],a.led.map(x=>[D(x.entry_date),E(x.memo),E(x.name),x.debit?M(x.debit):'',x.credit?M(x.credit):'']))}</div>`)},
+async alerts(){const n=await api('notifs');
+show(`<div class="card"><b>Notifications</b> <button class="s" onclick="api('read',{}).then(()=>nav('alerts'))">Mark all read</button>${n.map(x=>`<div style="margin:6px 0;${x.is_read?'opacity:.55':''}" class="${x.kind=='out_of_stock'?'r':''}">${E(x.message)} <span class="m">${x.created_at.slice(0,16)}</span></div>`).join('')||'<div class="m">No alerts</div>'}</div><div class="card"><b>Reorder list</b><br><a href="/api/export/lowstock">Download low-stock list (Excel/CSV)</a></div>`)},
+async rep(){const ad=me.role=='admin',u=ad?await api('users'):[],sl=await api('sales');
+show(`<div class="card"><div class="menu"><button class="s" onclick="nav('prod')">➕ Add product</button><button class="s" onclick="nav('bulk')">📥 Bulk add</button>${ad?'<button class="s" onclick="nav(\'dash\')">🏠 Dashboard</button><button class="s" onclick="nav(\'buy\')">📦 Purchase</button>':''}<button class="s" onclick="nav('racks')">🗄️ Racks</button>${ad?'<button class="s" onclick="nav(\'acc\')">📊 Accounts</button>':''}<button class="s" onclick="nav('alerts')">🔔 Alerts</button></div></div><div class="card"><b>Recent sales</b> <span class="m">(tap to open or print)</span>${sl.map(x=>`<div class="row" onclick="showInv(${x.id})" style="cursor:pointer"><span>${E(x.invoice_no)} <span class="m">${D(x.sale_date)}</span></span><b>${M(x.total)}</b></div>`).join('')||'<div class="m">None yet</div>'}</div><div class="card"><b>Download reports</b> <span class="m">(opens in Excel)</span><br>${[['stock','Complete stock'],['rack','Rack-wise stock'],['lowstock','Low stock'],...(ad?[['sales','Sales & profit'],['purchases','Purchases'],['expenses','Expenses'],['suppliers','Supplier balances'],['customers','Customer balances']]:[])].map(x=>`<p><a href="/api/export/${x[0]}">⬇ ${x[1]}</a></p>`).join('')}</div>
+${ad?`<div class="card"><b>Add employee login</b><div class="g">${F('un','Username')}${F('fn','Name')}${F('pw','Password (6+)','','password')}</div><button onclick="api('user',{username:v('un'),name:v('fn'),password:v('pw')}).then(()=>{toast('Employee added');nav('rep')})">Add employee</button>${tbl(['User','Role'],u.map(x=>[E(x.username),x.role]))}</div>`:''}
+<div class="card"><button class="s" onclick="document.body.classList.toggle('dk');localStorage.dk=document.body.classList.contains('dk')?1:''">Light / Dark</button><button class="s" onclick="api('logout',{}).then(()=>boot())">Log out</button><p class="m">Backup: Cloudflare keeps 30 days of automatic database history. Download the reports above for your own copies. For PDF, use the browser Print option.</p></div>`)}};
+async function doFind(rack,shelf){const r=await api('find?q='+encodeURIComponent(v('q'))+'&cat='+v('fc')+'&low='+v('fl')+(rack?'&rack='+encodeURIComponent(rack):'')+(shelf?'&shelf='+encodeURIComponent(shelf):''));R={};r.forEach(p=>R[p.id]=p);
+$('#res').innerHTML=(rack?`<p class="m">Showing Rack ${E(rack)}${shelf?' · Shelf '+E(shelf):''}</p>`:'')+r.map(p=>{const c=p.stock_qty<=0?'no':p.stock_qty<=p.min_qty?'lo':'ok',ad=me.role=='admin',chips=(p.loc||'').split('\n').filter(Boolean).map(l=>{const a=l.split(' — qty ');const t=a[0].replace(/ → Shelf - → Drawer -/g,'').replace(/ → Box -$/,'').replace(/^Rack /,'').replace(/ → /g,' · ');return `<span class="box">📍 ${E(t)}${a[1]?` <small>×${E(a[1])}</small>`:''}</span>`}).join('')||'<span class="m">No stock location</span>';
+return `<div class="card"><div class="pc">${p.image_key?`<img src="${p.image_key}">`:''}<div style="flex:1;min-width:0"><b style="font-size:17px">${E(p.name)}</b><div class="m">${E([p.brand,p.mobile_model,p.size,p.quality,p.variant].filter(Boolean).join(' · '))}</div>${p.compatible_models?`<div class="m">Fits: ${E(p.compatible_models)}</div>`:''}</div></div><div>${chips}<span class="bd ${c}">${p.stock_qty} in stock</span></div><div style="margin:10px 0 4px"><b style="font-size:21px">${M(p.selling_price)}</b>${ad?` <span class="m">· Cost ${M(p.purchase_price)} · MRP ${M(p.mrp)}</span>`:''}</div><button onclick="quickSell(${p.id})">🧾 Sell</button><button class="s" onclick="nav('prod',R[${p.id}])">Edit</button>${ad?`<button class="s" onclick="nav('prod',{...R[${p.id}],id:0,name:R[${p.id}].name+' (copy)',product_code:'',barcode:''})">Duplicate</button><button class="d" onclick="delProd(${p.id})">Delete</button>`:''}</div>`}).join('')||'<div class="m">No products found</div>'}
+async function quickSell(id){const rows=(await api('stock?q='+encodeURIComponent(R[id].name))).filter(x=>x.pid==id);if(!rows.length)throw Error('This item is out of stock');await nav('sell');PK=rows;add(0,1)}
+async function delProd(id){if(confirm('Delete this product?')){await api('delprod',{id});toast('Deleted');doFind()}}
+async function saveProd(id){const b={id};['name','category_id','brand','mobile_model','compatible_models','selling_price'].forEach(x=>b[x]=v(x));b.purchase_price=$('#purchase_price')?v('purchase_price'):(CUR.purchase_price||0)/100;
+['quality','variant','size','connector_type','product_code','barcode','description'].forEach(x=>b[x]=CUR[x]||'');b.mrp=(CUR.mrp||0)/100;b.min_qty=CUR.min_qty||0;
+if($('#open_qty')){const q=+v('open_qty'),rk=v('rack').trim(),bx=v('box').trim();b.open_qty=q;if(q>0){if(!rk&&!bx)throw Error('Enter rack location or box no.');const r=await api('loc',{rack:rk||'-',shelf:'-',drawer:'-',box:bx||'-'});b.location_id=r.id}}
+b.image_key=PHOTO;await api('product',b);toast('Product saved');nav('find')}
+async function addCat(){const n=prompt('New category name');if(n){await api('cat',{name:n});toast('Category added');nav('prod')}}
+async function addParty(t,back){const n=prompt('Name');if(n){await api(t,{name:n,phone:prompt('Phone (optional)')||''});toast('Added');nav(back)}}
+async function pick(i,r,m){const q=v(i);if(q.length<2){$('#'+r).innerHTML='';return}PK=await api((m?'stock':'find')+'?q='+encodeURIComponent(q));
+$('#'+r).innerHTML=PK.slice(0,8).map((x,n)=>`<button class="s" style="display:block;text-align:left;width:100%" onclick="add(${n},${m})">${E(x.name)} ${E([x.size,x.quality,x.variant].filter(Boolean).join(' '))} ${m?'— '+E(x.path)+' ('+x.qty+')':''}</button>`).join('')||'<div class="m">Nothing found</div>'}
+function add(n,m){const x=PK[n];if(m==2){SRC=x;$('#src').textContent=x.name+' — '+x.path+' ('+x.qty+')';return}
+const e=m&&cart.find(c=>c.pid==x.pid&&c.loc==x.location_id);if(e)e.qty=Math.min(e.max,e.qty+1);else if(m)cart.push({pid:x.pid,loc:x.location_id,name:x.name,path:x.path,max:x.qty,qty:1,price:x.selling_price/100,mrp:x.mrp/100,discount:0});else cart.push({pid:x.id,name:x.name,qty:1,cost:x.purchase_price/100,discount:0,tax:0,loc:''});
+$('#ps').value='';$('#pr').innerHTML='';m?scart():bcart()}
+const ci=(n,k,val)=>`<input type="number" style="width:84px" value="${val}" oninput="cart[${n}].${k}=+this.value;tt()">`;
+function tt(){let t=0;cart.forEach(x=>t+=x.cost!==undefined?x.qty*x.cost-x.discount+x.tax:x.qty*x.price-x.discount);$('#tot').textContent=M(Math.round(t*100))}
+function bcart(){$('#cart').innerHTML=tbl(['Item','Qty','Cost ₹','Disc ₹','Tax ₹','Rack location',''],cart.map((x,n)=>[E(x.name),ci(n,'qty',x.qty),ci(n,'cost',x.cost),ci(n,'discount',x.discount),ci(n,'tax',x.tax),`<select onchange="cart[${n}].loc=this.value">${[['','choose'],...LOCS.map(l=>[l.location_id,l.path])].map(o=>`<option value="${o[0]}"${o[0]==x.loc?' selected':''}>${E(o[1])}</option>`).join('')}</select>`,`<button class="d" onclick="cart.splice(${n},1);bcart()">×</button>`]))+'<p>Total: <b id="tot"></b></p>';tt()}
+function scart(){$('#cart').innerHTML=cart.length?cart.map((x,n)=>`<div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${E(x.name)}</b><div class="m">${E(x.path)} · ${x.max} available</div></div><div class="qty"><button class="s" onclick="qn(${n},-1)">−</button><b>${x.qty}</b><button class="s" onclick="qn(${n},1)">+</button></div><button class="d" onclick="cart.splice(${n},1);scart()">×</button><div class="m" style="width:100%;display:flex;gap:8px;align-items:center">Price ₹ ${ci(n,'price',x.price)} Discount ₹ ${ci(n,'discount',x.discount)}</div></div>`).join(''):'<div class="m">Tap an item above to add it</div>';tt()}
+function qn(n,d){cart[n].qty=Math.max(1,Math.min(cart[n].max,cart[n].qty+d));scart()}
+async function saveBuy(){await api('purchase',{supplier_id:v('sup'),invoice_no:v('inv'),date:v('dt'),method:v('pm'),paid:v('paid'),items:cart});toast('Purchase saved, stock updated');nav('buy')}
+async function saveSell(){const r=await api('sale',{customer_id:v('cu'),invoice_no:v('inv'),date:v('dt'),method:v('pm'),paid:v('paid'),items:cart});toast('Sale saved');showInv(r.id);nav('sell')}
+async function showInv(id){const d=await api('invoice?id='+id),s=d.s;$('#inv').style.display='block';
+$('#inv').innerHTML=`<h2>Spare Parts Shop</h2><p>Invoice <b>${E(s.invoice_no)}</b><br>Date ${D(s.sale_date)}<br>Customer: ${E(s.customer||'Walk-in')}<br>Payment: ${s.payment_method}</p>${tbl(['Item','Qty','Price','Disc','Amount'],d.items.map(i=>[E(i.name),i.qty,M(i.unit_price),M(i.discount),M(i.line_total)]))}<h3>Total ${M(s.total)}</h3><p>Paid ${M(s.paid)}${s.total>s.paid?' · Balance '+M(s.total-s.paid):''}</p><p>Thank you!</p><button class="np" onclick="print()">Print</button><button class="s np" onclick="$('#inv').style.display='none'">Close</button>`}
+async function addLoc(){await api('loc',{rack:v('rk'),shelf:v('sh'),drawer:v('dw'),box:v('bx')});toast('Location added');nav('racks')}
+async function moveStock(){if(!SRC)throw Error('Pick the item to move first');await api('transfer',{pid:SRC.pid,from:SRC.location_id,to:v('to'),qty:v('mq')});SRC=null;toast('Stock moved');nav('racks')}
+async function pay(k,id){const a=prompt('Amount ₹');if(!a)return;await api('pay',{kind:k,id,amount:a,method:prompt('cash / upi / card','cash')||'cash'});toast('Saved');nav('acc')}
+async function addExp(){await api('expense',{category:v('ec'),amount:v('ea'),method:v('em'),date:v('ed'),note:v('en')});toast('Expense saved');nav('acc')}
+async function addInc(){await api('income',{amount:v('ia'),method:v('im'),note:v('in')});toast('Income saved');nav('acc')}
+async function boot(){if(localStorage.dk)document.body.classList.add('dk');const m=await api('me');me=m.user;$('#inv').style.display='none';
+if(me){nav('find');return}$('#nv').innerHTML='';
+show(`<div class="card" style="max-width:400px;margin:8vh auto;text-align:center"><div style="font-size:44px">📱</div><h2>Spare Shop</h2><p class="m">${m.setup?'Create your admin login to begin':'Log in to continue'}</p><div style="text-align:left">${m.setup?F('nm','Your name'):''}${F('u','Username')}${F('p','Password'+(m.setup?' (6+ characters)':''),'','password')}</div><button style="width:100%;margin-top:12px" onclick="doLogin(${m.setup})">${m.setup?'Create admin':'Log in'}</button></div>`)}
+async function doLogin(s){await api(s?'setup':'login',{username:v('u'),password:v('p'),name:s?v('nm'):''});boot()}
+const dbf=()=>{clearTimeout(window.ft);window.ft=setTimeout(()=>doFind(),250)};
+function photo(i){const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=240/Math.max(im.width,im.height,240);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);PHOTO=c.toDataURL('image/jpeg',.7);$('#pv').src=PHOTO;$('#pv').style.display='block'};im.src=URL.createObjectURL(f)}
+async function scan(){if(!('BarcodeDetector' in window))throw Error('Scanning needs Chrome on Android. Type the code instead.');
+const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),vd=document.createElement('video'),x=document.createElement('button');
+vd.srcObject=st;vd.setAttribute('playsinline','');vd.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:50;background:#000';x.textContent='Close';x.style.cssText='position:fixed;top:12px;right:12px;z-index:51';document.body.append(vd,x);await vd.play();
+const det=new BarcodeDetector(),end=()=>{st.getTracks().forEach(t=>t.stop());vd.remove();x.remove()};x.onclick=end;
+const loop=async()=>{if(!vd.isConnected)return;try{const r=await det.detect(vd);if(r.length){end();$('#q').value=r[0].rawValue;doFind();return}}catch(e){}setTimeout(loop,300)};loop()}
+boot();
+</script></body></html>

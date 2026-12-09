@@ -1,0 +1,12 @@
+SPARE SHOP - SETUP NOTES
+
+Your products, sales and logins live in Cloudflare (database "shopdb"), NOT in these files.
+Deploying new code never deletes them.
+
+NEVER run the "d1 execute ... schema.d1.sql" command again. It is only for the very first setup.
+
+Files:
+  public/index.html   the shop app
+  public/bulk.html    bulk add (photos, voice, CSV import)
+  src/worker.js       the server code
+  wrangler.toml       settings (paste your real database_id once)
