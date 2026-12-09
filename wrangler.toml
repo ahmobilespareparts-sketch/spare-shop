@@ -9,7 +9,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "shopdb"
-database_id = " a0c5bf46-feb4-499b-8243-6f2d4c3901ed"
+database_id = "aada49f5-3be0-43a1-b216-7277179a7a91"
 
 [ai]
 binding = "AI"
