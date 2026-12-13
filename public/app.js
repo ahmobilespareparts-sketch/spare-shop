@@ -506,7 +506,7 @@ PAGES.bulk = async (m) => {
   const photoFor = (r) => files.get(String(r.photo || "").toLowerCase()) || (r.box && [...files.entries()].find(([n]) => boxOf(n) === String(r.box).toLowerCase())?.[1]);
   const take = async (list) => {
     for (const f of list) {
-      if (/\.csv$/i.test(f.name) || f.type === "text/csv") rows = parseCSV(await f.text());
+      if (/\.csv$/i.test(f.name) || f.type === "text/csv") { rows = parseCSV(await f.text()); status = []; }
       else if (f.type.startsWith("image/")) files.set(f.name.toLowerCase(), f);
     }
     draw();
@@ -523,27 +523,49 @@ PAGES.bulk = async (m) => {
         <td>${esc([r.rack && "R" + r.rack, r.shelf && "S" + r.shelf, r.box && "Box " + r.box].filter(Boolean).join(" · "))}</td><td class="r">${esc(r.qty || 0)}</td><td class="r">${r.selling_price ? "₹" + esc(r.selling_price) : ""}</td></tr>`).join("")}</table></div></div>`;
     $("#imp").onclick = run;
   };
+  let status = [];
+  const send = async (idx) => {
+    const payload = [];
+    for (const i of idx) {
+      const r = rows[i], f = photoFor(r);
+      payload.push({ name: r.name, category: r.category, brand: r.brand, models: r.models, rack: r.rack, shelf: r.shelf, box: r.box, qty: r.qty,
+        cost: r.purchase_price || r.cost, price: r.selling_price || r.price, mrp: r.mrp, min_qty: r.min_qty || 1, photo: f ? await resizePhoto(f).catch(() => undefined) : undefined });
+    }
+    return api("bulk", { rows: payload });
+  };
+  const mark = (i, ok, err) => {
+    status[i] = ok ? "ok" : "bad";
+    const tr = $("#br" + i); if (!tr) return;
+    tr.style.background = ok ? "#effaf3" : "#fdecef";
+    tr.title = err || "";
+    let m = tr.querySelector(".err"); if (!m) { m = document.createElement("div"); m.className = "err"; m.style.cssText = "color:var(--rose);font-size:12px;font-weight:700"; tr.children[1].append(m); }
+    m.textContent = ok ? "" : "Failed: " + (err || "unknown error");
+  };
   const run = async () => {
     $("#imp").disabled = true;
-    let done = 0, bad = 0;
+    const todo = rows.map((_, i) => i).filter((i) => status[i] !== "ok");
     const bar = $("#pbar");
-    for (let i = 0; i < rows.length; i += 8) {
-      const chunk = rows.slice(i, i + 8);
-      const payload = [];
-      for (const r of chunk) {
-        const f = photoFor(r);
-        payload.push({ name: r.name, category: r.category, brand: r.brand, models: r.models, rack: r.rack, shelf: r.shelf, box: r.box, qty: r.qty,
-          cost: r.purchase_price || r.cost, price: r.selling_price || r.price, mrp: r.mrp, min_qty: r.min_qty || 1, photo: f ? await resizePhoto(f).catch(() => undefined) : undefined });
-      }
+    let n = 0;
+    for (let k = 0; k < todo.length; k += 4) {
+      const idx = todo.slice(k, k + 4);
       try {
-        const res = await api("bulk", { rows: payload });
-        res.forEach((x, k) => { const tr = $("#br" + (i + k)); if (tr) tr.style.background = x.ok ? "#effaf3" : "#fdecef"; if (!x.ok) { bad++; tr && (tr.title = x.error); } else done++; });
-      } catch (e) { bad += chunk.length; fail(e); }
-      bar.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px"><span>Importing…</span><span>${done + bad} / ${rows.length}</span></div><div class="bar"><i style="width:${((done + bad) / rows.length) * 100}%"></i></div>`;
+        const res = await send(idx);
+        res.forEach((x, j) => mark(idx[j], x.ok, x.error));
+      } catch (e) {
+        // whole group failed: try each row on its own
+        for (const i of idx) {
+          try { const [x] = await send([i]); mark(i, x.ok, x.error); } catch (e2) { mark(i, false, e2.message); }
+        }
+      }
+      n += idx.length;
+      bar.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px"><span>Importing…</span><span>${n} / ${todo.length}</span></div><div class="bar"><i style="width:${(n / todo.length) * 100}%"></i></div>`;
     }
     findCache.clear();
-    bar.innerHTML = `<div class="badge ok" style="font-size:15px;padding:10px 14px;margin-bottom:12px">${done} added${bad ? ` · ${bad} failed (red rows — hover to see why)` : " — all done!"}</div>`;
-    toast(`${done} products added`);
+    const done = status.filter((x) => x === "ok").length, bad = status.filter((x) => x === "bad").length;
+    bar.innerHTML = `<div class="badge ${bad ? "low" : "ok"}" style="font-size:15px;padding:10px 14px;margin-bottom:12px">${done} added${bad ? ` · ${bad} failed — see red rows` : " — all done!"}</div>`;
+    const btn = $("#imp");
+    if (bad) { btn.disabled = false; btn.innerHTML = `${ic("upload")}Retry ${bad} failed`; } else btn.innerHTML = `${ic("check")}Done`;
+    toast(bad ? `${bad} failed — tap Retry` : `${done} products added`, !!bad);
   };
   const dz = $("#dz");
   $("#bf").onchange = (e) => take([...e.target.files]);
