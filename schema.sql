@@ -32,5 +32,5 @@ CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY, product_id INTEGER NOT 
 CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY, name TEXT, phone TEXT NOT NULL, message TEXT, product_id INTEGER, done INTEGER NOT NULL DEFAULT 0,
   at TEXT DEFAULT (datetime('now')));
 
-INSERT OR IGNORE INTO categories(name) VALUES('Displays'),('Batteries'),('Back Panels'),('Charging Boards'),('Cameras'),('Speakers'),('Flex Cables'),('Accessories'),('Other');
+INSERT OR IGNORE INTO categories(name) VALUES('Displays'),('Touch Glass'),('Display Frames'),('OCA Glass'),('Batteries'),('Back Panels'),('Full Body Housing'),('Middle Frames'),('Charging Boards'),('Charging Ports'),('Main Flex Cables'),('Power & Volume Flex'),('Flex Cables'),('Back Cameras'),('Front Cameras'),('Camera Glass'),('Speakers'),('Earpiece Speakers'),('Microphones'),('Vibrator Motors'),('Fingerprint Sensors'),('Buttons'),('SIM Trays'),('Antenna & Network Cables'),('Sensors'),('ICs & Chips'),('Motherboards'),('Tempered Glass'),('Back Covers'),('Chargers & Cables'),('Earphones & Audio'),('Tools & Equipment'),('Repair Consumables'),('Keypad Phone Parts'),('Accessories'),('Other');
 INSERT OR IGNORE INTO settings VALUES('shop_name','AH Mobile Spare Parts'),('tagline','Original combos & genuine spares'),('phone',''),('whatsapp',''),('address',''),('show_price','1');
