@@ -259,7 +259,11 @@ async function api(req, env, u) {
       const rows = Array.isArray(b.rows) ? b.rows.slice(0, 50) : [];
       const res = [];
       for (const r of rows) {
-        try { res.push({ ok: 1, id: await saveProduct({ ...r, id: 0 }) }); }
+        try {
+          const dup = await one("SELECT p.id FROM products p LEFT JOIN locations l ON l.id=p.location_id WHERE p.active=1 AND p.name=? AND COALESCE(l.box,'')=?", t(r.name), t(r.box));
+          if (dup) { res.push({ ok: 1, id: dup.id, skipped: 1 }); continue; }
+          res.push({ ok: 1, id: await saveProduct({ ...r, id: 0 }) });
+        }
         catch (e) { res.push({ ok: 0, error: String(e.message || e) }); }
       }
       return J(res);

@@ -545,16 +545,16 @@ PAGES.bulk = async (m) => {
     $("#imp").disabled = true;
     const todo = rows.map((_, i) => i).filter((i) => status[i] !== "ok");
     const bar = $("#pbar");
-    let n = 0;
+    let n = 0, skipped = 0;
     for (let k = 0; k < todo.length; k += 4) {
       const idx = todo.slice(k, k + 4);
       try {
         const res = await send(idx);
-        res.forEach((x, j) => mark(idx[j], x.ok, x.error));
+        res.forEach((x, j) => { mark(idx[j], x.ok, x.error); if (x.skipped) skipped++; });
       } catch (e) {
         // whole group failed: try each row on its own
         for (const i of idx) {
-          try { const [x] = await send([i]); mark(i, x.ok, x.error); } catch (e2) { mark(i, false, e2.message); }
+          try { const [x] = await send([i]); mark(i, x.ok, x.error); if (x.skipped) skipped++; } catch (e2) { mark(i, false, e2.message); }
         }
       }
       n += idx.length;
@@ -562,7 +562,7 @@ PAGES.bulk = async (m) => {
     }
     findCache.clear();
     const done = status.filter((x) => x === "ok").length, bad = status.filter((x) => x === "bad").length;
-    bar.innerHTML = `<div class="badge ${bad ? "low" : "ok"}" style="font-size:15px;padding:10px 14px;margin-bottom:12px">${done} added${bad ? ` · ${bad} failed — see red rows` : " — all done!"}</div>`;
+    bar.innerHTML = `<div class="badge ${bad ? "low" : "ok"}" style="font-size:15px;padding:10px 14px;margin-bottom:12px">${done - skipped} added${skipped ? ` · ${skipped} already there (skipped)` : ""}${bad ? ` · ${bad} failed — see red rows` : " — all done!"}</div>`;
     const btn = $("#imp");
     if (bad) { btn.disabled = false; btn.innerHTML = `${ic("upload")}Retry ${bad} failed`; } else btn.innerHTML = `${ic("check")}Done`;
     toast(bad ? `${bad} failed — tap Retry` : `${done} products added`, !!bad);
