@@ -1,0 +1,1 @@
+{ "name": "spare-shop", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy" } }

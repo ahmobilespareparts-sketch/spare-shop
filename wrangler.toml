@@ -1,0 +1,12 @@
+name = "spare-shop"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "spare-shop-v2"
+database_id = "723a3de8-c528-4b3c-ba5b-8f600b364c89"
