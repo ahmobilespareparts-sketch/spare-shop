@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bulk add products</title>
+<style>
+:root{--bg:#f3f8f4;--c:#fff;--t:#10261a;--m:#5b7266;--b:#dce9df;--p:#166534;--bad:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#08110c;--c:#0f1b14;--t:#e6f2ea;--m:#8aa597;--b:#1f3328;--p:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:14px 14px 110px;max-width:640px;margin:auto}
+h1{font-size:22px;margin:6px 0 12px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--m);margin-top:10px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:12px;background:transparent;color:var(--t);font:inherit;margin-top:4px}
+textarea{min-height:64px;resize:vertical}
+button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;background:var(--p);color:#fff;margin:4px 6px 4px 0}
+@media(prefers-color-scheme:dark){button{color:#052e16}}
+button.s{background:transparent;color:var(--p);border:1px solid var(--b)}
+.f{display:flex;gap:6px;align-items:center}.f button{margin:4px 0 0}
+.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.top{display:flex;gap:12px;align-items:flex-start}
+.top img{width:86px;height:86px;object-fit:cover;border-radius:12px;border:1px solid var(--b);flex:none}
+.x{margin-left:auto;background:transparent;color:var(--bad);border:1px solid var(--b);padding:6px 10px}
+.m{color:var(--m);font-size:13px}.err{color:var(--bad);font-size:14px;margin-top:6px}.ok{border-color:var(--p)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--b);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));text-align:center}
+#bar button{width:100%;margin:0;font-size:17px}
+</style></head><body>
+<h1>📦 Bulk add products</h1>
+<p class="m" style="margin:-6px 0 12px">3 easy steps: <b>1</b> pick the type and rack below · <b>2</b> add the box photos (the app reads them) · <b>3</b> check and tap Save all.</p>
+<div id="login" class="card" style="display:none">Please log in first: <a href="/">open the shop app</a>, log in, then come back here.</div>
+<div id="app" style="display:none">
+<div class="card"><b>① Same for all products</b>
+<label>Category</label><select id="dcat"></select>
+<label>Display type (LCD / OLED / LED …)</label><select id="dtype"><option value="">Not a display / none</option><option>LCD</option><option>OLED</option><option>LED</option><option>AMOLED</option><option>Incell</option><option>TFT</option></select>
+<label>Brand (optional)</label><div class="f"><input id="dbrand"><button type="button" class="s" onclick="speak('dbrand',this)">🎤</button></div>
+<label>Rack location (optional, e.g. A)</label><div class="f"><input id="drack"><button type="button" class="s" onclick="speak('drack',this)">🎤</button></div>
+<label style="display:flex;gap:8px;align-items:center"><input id="keep" type="checkbox" checked style="width:auto;margin:0"> Save the box photo with the product</label>
+<label>Voice language</label><select id="vl" onchange="localStorage.vl=this.value"></select>
+</div>
+<div class="card"><b>② Add your boxes</b><br>
+<button style="font-size:18px;padding:16px 22px" onclick="$('#pics').click()">📷 Add box photos</button>
+<button class="s" onclick="$('#csv').click()">📄 Import CSV</button>
+<input id="pics" type="file" accept="image/*" multiple hidden onchange="addPics(this)">
+<input id="csv" type="file" accept=".csv,text/csv" hidden onchange="addCsv(this)">
+<p class="m">Select many box photos at once. The app reads the models and box number from each photo for you. Check them, add quantity and prices, then Save all. CSV columns: name, category, type (LCD/OLED/LED), brand, models, box, rack, qty, purchase_price, selling_price, photo (photo file name).</p>
+</div>
+<div id="imp" class="card" style="display:none"><b>📄 CSV import (for large data)</b><p class="m" id="impt"></p><div id="impph" style="display:none"><label>Select the box photos for this file (same photos, from your gallery)</label><input type="file" accept="image/*" multiple onchange="setPhotos(this)"><div class="m" id="impphs"></div></div>
+<progress id="impp" value="0" max="1" style="width:100%"></progress><div><button id="impb" onclick="runImport()">▶ Start import</button></div><div id="impf"></div><p class="m">Works for thousands of rows. If the phone sleeps or the page closes, open it again and import the same file: finished rows are skipped.</p></div>
+<div id="rows"></div>
+</div>
+<div id="bar" style="display:none"><button onclick="saveAll()" id="sv">✔ Save all</button><div class="m" id="st"></div></div>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,b){const r=await fetch('/api/'+p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok)throw Error(j.error||'Error');return j}
+const LANGS=[['en-IN','English'],['hi-IN','हिन्दी'],['mr-IN','मराठी'],['gu-IN','ગુજરાતી'],['pa-IN','ਪੰਜਾਬੀ'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['kn-IN','ಕನ್ನಡ'],['ml-IN','മലയാളം'],['bn-IN','বাংলা'],['ur-IN','اردو']];
+let CATS=[],ROWS=[],N=0,REC=null;
+function speak(id,btn,sep=' '){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice needs Chrome on Android. Please type instead.');return}
+if(REC){REC.stop();return}const r=REC=new SR();r.lang=$('#vl').value;r.interimResults=false;btn.textContent='🔴';
+r.onresult=e=>{const el=$('#'+id),t=e.results[0][0].transcript;el.value=(el.value?el.value+sep:'')+t;el.dispatchEvent(new Event('input',{bubbles:true}))};
+r.onerror=e=>alert(e.error==='not-allowed'?'Please allow microphone permission':'Could not hear, try again');
+r.onend=()=>{REC=null;btn.textContent='🎤'};r.start()}
+function U(i,k,v){const r=ROWS.find(x=>x.id==i);if(r)r[k]=v}
+const MB=(id,sep)=>`<button type="button" class="s" onclick="speak('${id}',this,'${sep||' '}')">🎤</button>`;
+function fld(r,k,l,type='text'){const id=`f${r.id}${k}`;return `<label>${l}</label><div class="f"><input id="${id}" type="${type}" value="${E(r[k])}" oninput="U(${r.id},'${k}',this.value)">${MB(id)}</div>`}
+const card=r=>`<div class="card ${r.done?'ok':''}" id="c${r.id}"><div class="top">${r.img?`<img src="${r.img}">`:''}<div style="flex:1;min-width:0"><b>${r.reading?'⏳ Reading box…':r.done?'✅ Saved':'Product'}</b><div class="m">${E(r.name||r.models.split(/[\n,]/)[0]||'')}</div><div class="m">${E(r.note||'')}</div></div>${r.done?'':`<button class="x" onclick="del(${r.id})">✕</button>`}</div>
+${r.done?'':`<label>Models on box (one per line)</label><div class="f"><textarea id="f${r.id}models" oninput="U(${r.id},'models',this.value)">${E(r.models)}</textarea>${MB('f'+r.id+'models','\\n')}</div>
+${fld(r,'box','Box no')}${fld(r,'name','Name (optional, models used if empty)')}
+<div class="g"><div><label>Qty</label><input type="number" inputmode="numeric" value="${E(r.qty)}" oninput="U(${r.id},'qty',this.value)"></div><div><label>Buy ₹</label><input type="number" inputmode="decimal" value="${E(r.pp)}" oninput="U(${r.id},'pp',this.value)"></div><div><label>Sell ₹</label><input type="number" inputmode="decimal" value="${E(r.sp)}" oninput="U(${r.id},'sp',this.value)"></div></div>
+<div class="err" id="e${r.id}">${E(r.err||'')}</div>`}</div>`;
+function draw(){$('#rows').innerHTML=ROWS.map(card).join('');bar()}
+function bar(){$('#bar').style.display=ROWS.some(r=>!r.done)?'block':'none'}
+function paint(r){const e=$('#c'+r.id);if(e)e.outerHTML=card(r)}
+function mk(o={}){return Object.assign({id:++N,photo:'',img:'',big:'',reading:0,note:'',name:'',models:'',box:'',qty:'1',pp:'',sp:'',rack:'',brand:'',cat:'',done:0,err:''},o)}
+function del(i){ROWS=ROWS.filter(r=>r.id!=i);draw()}
+function small(f,max=320,q=.6,lim=1e9){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=max/Math.max(im.width,im.height,max);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',q);while(u.length>lim&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}res(u)};im.onerror=()=>res('');im.src=URL.createObjectURL(f)})}
+async function addPics(i){const fs=[...i.files];i.value='';$('#st').textContent='Preparing photos…';const nr=[];
+for(const f of fs){const r=mk({img:await small(f,640,.75,88000),big:await small(f,900,.8),reading:1});ROWS.push(r);nr.push(r)}
+$('#st').textContent='';draw();window.scrollTo({top:$('#rows').offsetTop,behavior:'smooth'});for(const r of nr)await readRow(r)}
+async function readRow(r){try{const j=await api('readbox',{image:r.big});if(!r.models.trim()&&j.models&&j.models.length)r.models=j.models.join('\n');if(!r.box.trim()&&j.box)r.box=String(j.box);r.note=(j.models&&j.models.length)||j.box?'Read from photo. Please check it.':'Could not read this one, please type.'}catch(e){r.note='Could not read: '+e.message}r.reading=0;r.big='';paint(r)}
+function parseCsv(t){const out=[];let row=[],cur='',q=0;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=0}else cur+=ch}else if(ch=='"')q=1;else if(ch==','){row.push(cur);cur=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()))out.push(row);row=[]}else cur+=ch}row.push(cur);if(row.some(x=>x.trim()))out.push(row);return out}
+let IMP=[],IMPK='',FAIL=[],LOC=new Map(),CATP=new Map();
+const locFor=(rack,box)=>{const k=rack+'|'+box;if(!LOC.has(k))LOC.set(k,api('loc',{rack,shelf:'-',drawer:'-',box}).then(r=>r.id).catch(e=>{LOC.delete(k);throw e}));return LOC.get(k)};
+async function addCsv(i){const f=i.files[0];if(!f)return;const rows=parseCsv((await f.text()).replace(/^\uFEFF/,''));i.value='';if(rows.length<2){alert('CSV has no data rows');return}
+const al={name:['name','product','product name'],cat:['category'],brand:['brand'],models:['models','model','mobile_model','compatible_models','compatible models'],box:['box','box no','box_no'],rack:['rack','rack location'],qty:['qty','quantity','stock','stock quantity'],pp:['purchase_price','purchase','buy','cost','purchase price'],photo:['photo','image','picture','photo file','photo_file','file'],type:['type','display type','display','quality'],sp:['selling_price','selling','sell','price','selling price']};
+const h=rows[0].map(x=>x.trim().toLowerCase()),ix={};for(const k in al)ix[k]=h.findIndex(x=>al[k].includes(x));
+IMP=rows.slice(1).map(r=>{const g=k=>ix[k]>=0?(r[ix[k]]||'').trim():'';return mk({name:g('name'),cat:g('cat'),brand:g('brand'),models:g('models').replace(/\s*[\/|;]\s*/g,'\n'),box:g('box'),rack:g('rack'),qty:g('qty')||'1',pp:g('pp'),sp:g('sp'),photo:g('photo'),type:g('type')})});
+IMPK='imp_'+f.name+'_'+f.size;FAIL=[];showImp()}
+let PHOTOS=new Map();const rowImg=async r=>{const f=r.photo&&PHOTOS.get(r.photo.toLowerCase());return f?small(f,640,.75,88000):''};
+function setPhotos(i){PHOTOS=new Map([...i.files].map(f=>[f.name.toLowerCase(),f]));$('#impphs').textContent=`${PHOTOS.size} photos selected, ${IMP.filter(r=>r.photo&&PHOTOS.has(r.photo.toLowerCase())).length} rows matched`}
+function doneSet(){try{return new Set(JSON.parse(localStorage[IMPK]||'[]'))}catch(e){return new Set()}}
+function showImp(){const d=doneSet();$('#imp').style.display='block';$('#impph').style.display=IMP.some(r=>r.photo)?'block':'none';$('#impt').textContent=`${IMP.length} rows found`+(d.size?`, ${d.size} already imported earlier (they will be skipped)`:'')+'.';$('#impb').disabled=false;$('#impf').innerHTML='';$('#impp').value=0;$('#impp').max=Math.max(1,IMP.length-d.size)}
+async function runImport(){const d=doneSet(),q=IMP.map((r,i)=>i).filter(i=>!d.has(i)),total=q.length;FAIL=[];let n=0;$('#impb').disabled=true;$('#impp').max=Math.max(1,total);
+try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+const save=()=>{localStorage[IMPK]=JSON.stringify([...d])};
+const work=async()=>{while(q.length){const i=q.shift();try{await saveRow(IMP[i]);d.add(i)}catch(e){FAIL.push({i,err:e.message})}n++;$('#impp').value=n;$('#impt').textContent=`Importing ${n} of ${total}… ${FAIL.length} failed. Keep this page open.`;if(n%10==0)save()}};
+await Promise.all([work(),work(),work(),work()]);save();
+$('#impt').textContent=`Finished: ${total-FAIL.length} saved, ${FAIL.length} failed.`;
+$('#impf').innerHTML=FAIL.length?`<button class="s" onclick="dlFail()">⬇ Download failed rows</button><div class="err">${E(FAIL.slice(0,3).map(f=>`Row ${f.i+2}: ${f.err}`).join(' | '))}</div>`:'<div class="m">✅ All rows imported.</div>';$('#impb').disabled=false}
+function dlFail(){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',L=['name,category,brand,models,box,rack,qty,purchase_price,selling_price,photo,error'];for(const f of FAIL){const r=IMP[f.i];L.push([r.name,r.cat,r.brand,r.models.split('\n').join(' / '),r.box,r.rack,r.qty,r.pp,r.sp,r.photo,f.err].map(q).join(','))}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+L.join('\n')],{type:'text/csv'}));a.download='failed-rows.csv';a.click()}
+async function resolveCat(name){name=(name||'').trim();if(!name)return $('#dcat').value;const k=name.toLowerCase();if(!CATP.has(k))CATP.set(k,(async()=>{let c=CATS.find(x=>x.name.toLowerCase()==k);if(!c){await api('cat',{name});CATS=await api('cats');c=CATS.find(x=>x.name.toLowerCase()==k)}return c?c.id:$('#dcat').value})());return CATP.get(k)}
+async function saveRow(r){const models=r.models.split(/[\n]+/).map(s=>s.trim()).filter(Boolean),name=r.name.trim()||models.join(' / ');if(!name)throw Error('Enter models or name');
+const q=+r.qty||0,rack=(r.rack||$('#drack').value).trim(),box=r.box.trim();let loc;
+if(q>0){if(!rack&&!box)throw Error('Enter box no or set rack location');loc=await locFor(rack||'-',box||'-')}
+await api('product',{id:0,name,category_id:await resolveCat(r.cat),brand:r.brand||$('#dbrand').value,mobile_model:models[0]||'',compatible_models:models.slice(1).join(', '),purchase_price:r.pp||0,selling_price:r.sp||0,mrp:0,min_qty:0,quality:r.type||$('#dtype').value,variant:'',size:'',connector_type:'',product_code:'',barcode:'',description:'',image_key:$('#keep').checked?(r.img||await rowImg(r)):'',open_qty:q,location_id:loc})}
+async function saveAll(){const todo=ROWS.filter(r=>!r.done);if(!todo.length)return;$('#sv').disabled=true;let ok=0,bad=0;
+for(const r of todo){$('#st').textContent=`Saving ${ok+bad+1} of ${todo.length}…`;try{await saveRow(r);r.done=1;r.err='';ok++}catch(e){r.err=e.message;bad++}}
+$('#sv').disabled=false;$('#st').textContent=`${ok} saved${bad?`, ${bad} need fixing (shown in red)`:''}`;draw()}
+(async()=>{try{await api('me')}catch(e){$('#login').style.display='block';return}
+$('#app').style.display='block';CATS=await api('cats');$('#dcat').innerHTML=CATS.map(c=>`<option value="${c.id}">${E(c.name)}</option>`).join('');
+$('#vl').innerHTML=LANGS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('#vl').value=localStorage.vl||'en-IN'})();
+</script></body></html>
