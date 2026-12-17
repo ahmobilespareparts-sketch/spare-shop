@@ -486,9 +486,90 @@ function parseCSV(text) {
   const hd = (rows.shift() || []).map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
   return rows.filter((r) => r.some((x) => x.trim())).map((r) => Object.fromEntries(hd.map((h, i) => [h, (r[i] || "").trim()])));
 }
+/* ---------- UPDATE PRICES (from CSV) ---------- */
+// Excel changes box 05 to 5, so leading zeros, capital letters and extra spaces are ignored when matching.
+const boxKey = (x) => String(x ?? "").trim().toLowerCase().replace(/^0+(?=\d)/, "");
+const nameKey = (x) => String(x ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+// "" or 0 = keep old price (null). Wrong text = NaN. Result is in paise.
+const csvPrice = (v) => {
+  const s = String(v ?? "").replace(/₹|rs\.?|,|\s/gi, "");
+  if (!s) return null;
+  return /^\d+(\.\d+)?$/.test(s) ? Math.round(+s * 100) || null : NaN;
+};
+function matchPrices(rows, products) {
+  const map = new Map(), used = new Set(), out = { change: [], same: 0, bad: [] };
+  for (const p of products) { const k = nameKey(p.name) + "|" + boxKey(p.box); map.has(k) ? map.get(k).push(p) : map.set(k, [p]); }
+  for (const r of rows) {
+    const bad = (why) => out.bad.push({ r, why });
+    let c = map.get(nameKey(r.name) + "|" + boxKey(r.box)) || [];
+    if (c.length > 1) c = c.filter((p) => boxKey(p.rack) === boxKey(r.rack) && boxKey(p.shelf) === boxKey(r.shelf));
+    if (!c.length) { bad("Not found: name or box is different"); continue; }
+    if (c.length > 1) { bad("Same name and box is in the app more than once"); continue; }
+    const p = c[0];
+    if (used.has(p.id)) { bad("This product is in the CSV twice"); continue; }
+    used.add(p.id);
+    const n = { cost: csvPrice(r.purchase_price ?? r.cost), price: csvPrice(r.selling_price ?? r.price), mrp: csvPrice(r.mrp) };
+    if (Object.values(n).some(Number.isNaN)) { bad("A price is not a number"); continue; }
+    for (const k in n) if (n[k] === p[k]) n[k] = null;
+    if (n.cost === null && n.price === null && n.mrp === null) { out.same++; continue; }
+    out.change.push({ p, n, loss: (n.price ?? p.price) > 0 && (n.price ?? p.price) < (n.cost ?? p.cost) });
+  }
+  return out;
+}
+PAGES.prices = async (m) => {
+  if (!isAdmin()) throw Error("Only the admin can do this");
+  m.innerHTML = head("Update prices", "Change many prices at once. Stock, names, boxes and photos stay the same.", `<a class="btn ghost" href="#bulk">Back to Bulk add</a>`) + `
+  <div class="two"><div class="card pad"><div class="sec">1 · Download your products</div>
+    <a class="btn teal" href="/api/export">${ic("download")}Download CSV</a>
+    <div class="sec" style="margin-top:22px">2 · Upload it with new prices</div>
+    <label class="drop">${ic("upload")}<div style="font-weight:800;font-size:18px;margin-top:8px">Choose the CSV</div><div class="mute">You will see old and new prices before anything is saved</div>
+      <input type="file" id="pf" accept=".csv,text/csv" hidden></label></div>
+  <div class="card pad"><div class="sec">How it works</div><ol style="margin:0;padding-left:20px;line-height:1.8;font-weight:500">
+    <li>Open the CSV in Excel or Google Sheets</li><li>Change only <b>purchase_price</b>, <b>selling_price</b> and <b>mrp</b></li>
+    <li>Do not change <b>name</b> or <b>box</b>: they find the right product</li><li>Empty or 0 = keep the old price</li><li>Save as <b>CSV</b> and upload it here</li></ol></div></div>
+  <div id="pp" style="margin-top:18px"></div>`;
+  $("#pf").onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const box = $("#pp");
+    try {
+      const rows = parseCSV(await f.text());
+      if (!rows.length || !("name" in rows[0]) || !("box" in rows[0])) throw Error("This file needs name and box columns. Save it as CSV, not Excel.");
+      if (!["purchase_price", "cost", "selling_price", "price", "mrp"].some((k) => k in rows[0])) throw Error("No price columns found in this file");
+      show(matchPrices(rows, await api("pricelist")));
+    } catch (x) { box.innerHTML = ""; fail(x); }
+  };
+  const cell = (p, n, k) => n[k] === null ? `<td class="r mute">${rs(p[k])}</td>` : `<td class="r"><small class="mute" style="text-decoration:line-through">${rs(p[k])}</small><br><b>${rs(n[k])}</b></td>`;
+  const show = ({ change, same, bad }) => {
+    const loss = change.filter((x) => x.loss).length;
+    $("#pp").innerHTML = `<div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div class="sec" style="margin:0">3 · Check & save</div>
+      ${change.length ? `<button class="btn gold lg" id="psave">${ic("check")}Update ${change.length} products</button>` : ""}</div><div id="pmsg"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="badge ok">${change.length} will change</span><span class="badge">${same} no change</span>${bad.length ? `<span class="badge out">${bad.length} not updated</span>` : ""}${loss ? `<span class="badge low">${loss} selling below purchase price</span>` : ""}</div>
+      ${bad.length ? `<details style="margin-bottom:14px"><summary style="font-weight:800;cursor:pointer">See the ${bad.length} rows that will not be updated</summary>${bad.slice(0, 300).map((x) => `<div class="row"><div class="grow"><b>${esc(x.r.name || "(no name)")}</b><small class="mute">Box ${esc(x.r.box || "—")} · ${esc(x.why)}</small></div></div>`).join("")}</details>` : ""}
+      ${change.length ? `<div style="overflow:auto"><table class="t"><tr><th>Product</th><th class="r">Purchase</th><th class="r">Selling</th><th class="r">MRP</th></tr>
+      ${[...change].sort((a, b) => b.loss - a.loss).slice(0, 300).map(({ p, n, loss }) => `<tr${loss ? ' style="background:#fdecef"' : ""}><td><b>${esc(p.name)}</b><div class="mute" style="font-size:13px">Box ${esc(p.box || "—")}${loss ? " · selling below purchase" : ""}</div></td>${cell(p, n, "cost")}${cell(p, n, "price")}${cell(p, n, "mrp")}</tr>`).join("")}</table></div>${change.length > 300 ? `<p class="mute">Showing 300 of ${change.length}. All will be updated.</p>` : ""}` : ""}</div>`;
+    const btn = $("#psave"); if (!btn) return;
+    let done = 0;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try {
+        while (done < change.length) {
+          const part = change.slice(done, done + 100);
+          await api("prices", { rows: part.map(({ p, n }) => ({ id: p.id, ...n })) });
+          done += part.length;
+          btn.textContent = `Saving ${done} / ${change.length}`;
+        }
+        findCache.clear();
+        btn.remove();
+        $("#pmsg").innerHTML = `<div class="badge ok" style="font-size:15px;padding:10px 14px;margin-bottom:12px">${done} products updated</div>`;
+        toast(`${done} products updated`);
+      } catch (x) { fail(x); btn.disabled = false; btn.textContent = `Try again (${change.length - done} left)`; }
+    };
+  };
+};
 PAGES.bulk = async (m) => {
   let rows = [], files = new Map();
-  m.innerHTML = head("Bulk add", "Add many products at once from a CSV file — with box photos.", `<a class="btn ghost" id="tpl" href="#">${ic("download")}CSV template</a>`) + `
+  m.innerHTML = head("Bulk add", "Add many products at once from a CSV file — with box photos.", `${isAdmin() ? `<a class="btn gold" href="#prices">${ic("upload")}Update prices</a>` : ""}<a class="btn ghost" id="tpl" href="#">${ic("download")}CSV template</a>`) + `
   <div class="two"><div class="card pad"><div class="sec">1 · Choose files</div>
     <label class="drop" id="dz">${ic("upload")}<div style="font-weight:800;font-size:18px;margin-top:8px">Drop CSV + photos here</div><div class="mute">or tap to choose · select the CSV and all box_XXX.jpg photos together</div>
       <input type="file" id="bf" multiple accept=".csv,text/csv,image/*" hidden></label>

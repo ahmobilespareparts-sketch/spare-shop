@@ -255,6 +255,22 @@ async function api(req, env, u) {
       for (const id of ids) await setPhoto(id, b.photo);
       return J({ updated: ids.length });
     }
+    // Update prices from a CSV: the app matches rows by name + box, then sends only product ids and new prices.
+    case "pricelist":
+      A();
+      return J(await all(`SELECT p.id,p.name,l.rack,l.shelf,l.box,p.cost,p.price,p.mrp ${PRODUCT_FROM} WHERE p.active=1`));
+    case "prices": {
+      A();
+      const rows = Array.isArray(b.rows) ? b.rows.slice(0, 200) : [];
+      const ok = (v) => v === null || (Number.isSafeInteger(v) && v > 0);
+      const list = rows.map((r) => ({ id: +r.id, cost: r.cost ?? null, price: r.price ?? null, mrp: r.mrp ?? null }));
+      if (list.some((r) => !Number.isSafeInteger(r.id) || !ok(r.cost) || !ok(r.price) || !ok(r.mrp))) throw Error("A price is wrong");
+      // null = keep the old price. Stock, name and box are never touched here.
+      const r = await run(`UPDATE products SET cost=COALESCE(j.value->>'cost',cost),price=COALESCE(j.value->>'price',price),mrp=COALESCE(j.value->>'mrp',mrp),
+        updated_at=datetime('now') FROM json_each(?) j WHERE products.id=j.value->>'id' AND products.active=1`, JSON.stringify(list));
+      return J({ updated: r.meta.changes });
+    }
+
     case "bulk": {
       const rows = Array.isArray(b.rows) ? b.rows.slice(0, 50) : [];
       const res = [];
