@@ -39,9 +39,16 @@ const PRODUCT_COLS =
   "p.id,p.name,p.brand,p.models,p.qty,p.min_qty,p.cost,p.price,p.mrp,p.public,p.photo_v,p.category_id,c.name category,l.rack,l.shelf,l.box,p.location_id";
 const PRODUCT_FROM = "FROM products p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN locations l ON l.id=p.location_id";
 
+// Shop words that all mean a phone display. Searching any one of them finds the others too.
+const DISPLAY_WORDS = ["display", "folder", "combo", "lcd"];
+const sameWords = (w) => (DISPLAY_WORDS.includes(w.replace(/s$/, "")) ? DISPLAY_WORDS : [w]);
+
 function whereSearch(q) {
-  const words = String(q || "").split(/\s+/).map(norm).filter(Boolean).slice(0, 6);
-  return { s: words.map(() => "p.search LIKE ?").join(" AND ") || "1", a: words.map((w) => "%" + w + "%") };
+  const words = String(q || "").split(/\s+/).map(norm).filter(Boolean).slice(0, 6).map(sameWords);
+  return {
+    s: words.map((g) => "(" + g.map(() => "p.search LIKE ?").join(" OR ") + ")").join(" AND ") || "1",
+    a: words.flat().map((w) => "%" + w + "%"),
+  };
 }
 
 async function login(db, un, pw) {
